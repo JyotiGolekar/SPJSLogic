@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPJSLogics – Astronomy Platform | Set Reminder</title>
+
+  <!-- Bootstrap 5 + Icons + script font -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --neon: #3b6bff;
+      --neon-soft: rgba(80, 130, 255, .55);
+      --cyan: #22d3ee;
+      --purple: #8b5cf6;
+      --panel: rgba(8, 16, 60, .72);
+      --panel-dark: rgba(4, 10, 40, .85);
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #fff; min-height: 100vh; overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 10% 90%, rgba(120, 70, 255, .35), transparent 40%),
+        radial-gradient(ellipse at 90% 10%, rgba(40, 90, 255, .35), transparent 40%),
+        radial-gradient(ellipse at 50% 50%, #0a1050 0%, #040728 70%, #02030f 100%);
+      background-attachment: fixed;
+    }
+
+    /* Stars */
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .star { position: absolute; border-radius: 50%; background: #fff; animation: twinkle 3s infinite ease-in-out; }
+    @keyframes twinkle { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+
+    .page { position: relative; z-index: 1; padding: 16px 22px 24px; max-width: 1700px; margin: 0 auto; }
+
+    /* Neon panel */
+    .neon {
+      background: var(--panel);
+      border: 2px solid var(--neon-soft); border-radius: 22px;
+      box-shadow: 0 0 18px rgba(60, 100, 255, .55), inset 0 0 22px rgba(60, 100, 255, .2);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* ===== Top bar ===== */
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand .mark {
+      font-size: 3.4rem; font-weight: 900; font-style: italic; line-height: 1;
+      background: linear-gradient(135deg, #a78bfa, #22d3ee, #f472b6);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 10px rgba(139, 92, 246, .9));
+    }
+    .brand .title { font-size: 2.3rem; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+    .brand .title span {
+      background: linear-gradient(90deg, #60a5fa, #22d3ee);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .brand .sub { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; color: #e0e7ff; }
+    .brand .sub::before, .brand .sub::after { content: ""; width: 30px; height: 1px; background: #93c5fd; }
+
+    .top-nav {
+      display: flex; justify-content: center; gap: 4px; padding: 8px 14px; border-radius: 40px;
+      background: var(--panel-dark); border: 2px solid var(--neon-soft);
+      box-shadow: 0 0 20px rgba(60, 100, 255, .6), inset 0 0 18px rgba(60, 100, 255, .25);
+    }
+    .top-nav a {
+      display: flex; align-items: center; gap: 8px; padding: 6px 18px; color: #fff; text-decoration: none;
+      font-weight: 500; border-radius: 30px; transition: .2s; white-space: nowrap;
+    }
+    .top-nav a i { font-size: 1.5rem; }
+    .top-nav a:hover { background: rgba(80, 130, 255, .25); color: #fff; }
+    .top-nav a.active { background: rgba(80, 130, 255, .35); box-shadow: 0 0 12px rgba(80, 130, 255, .8); }
+
+    .user-pill {
+      display: inline-flex; align-items: center; gap: 10px; padding: 6px 18px 6px 8px; border-radius: 40px;
+      background: var(--panel-dark); border: 2px solid var(--neon-soft); color: #fff; font-weight: 600;
+      box-shadow: 0 0 14px rgba(60, 100, 255, .5);
+    }
+    .user-pill .av {
+      width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 1.4rem;
+      background: linear-gradient(135deg, #e0e7ff, #a5b4fc); color: #1e3a8a; border: 2px solid #fff;
+    }
+    .tagline-top {
+      font-family: "Dancing Script", "Segoe Script", cursive; font-size: 2.1rem; font-weight: 600;
+      color: #fff; text-shadow: 0 0 14px rgba(120, 160, 255, .9); text-align: right; line-height: 1.1;
+    }
+    .tagline-top::after {
+      content: ""; display: block; height: 4px; width: 70%; margin: 4px 0 0 auto; border-radius: 4px;
+      background: linear-gradient(90deg, transparent, #c084fc, #ec4899);
+    }
+
+    /* ===== Sidebar ===== */
+    .btn-back {
+      display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%;
+      padding: 10px; font-size: 1.5rem; font-weight: 600; color: #fff; text-decoration: none;
+      background: rgba(10, 20, 80, .8); border: 2px solid var(--neon-soft); border-radius: 22px;
+      box-shadow: 0 0 16px rgba(60, 100, 255, .6); transition: .2s;
+    }
+    .btn-back:hover { color: #fff; box-shadow: 0 0 26px rgba(80, 130, 255, .95); }
+
+    .side-menu { padding: 10px; margin-top: 16px; }
+    .side-menu a {
+      display: flex; align-items: center; gap: 16px; padding: 12px 12px; margin-bottom: 4px;
+      color: #fff; text-decoration: none; font-size: 1.15rem; border-radius: 16px; transition: .2s;
+    }
+    .side-menu a i { font-size: 1.9rem; width: 38px; text-align: center; color: #c7d2fe; }
+    .side-menu a:hover { background: rgba(80, 130, 255, .2); color: #fff; }
+    .side-menu a.active {
+      background: linear-gradient(90deg, #6d28d9, #8b5cf6); font-weight: 600;
+      box-shadow: 0 0 20px rgba(139, 92, 246, .9);
+    }
+    .side-menu a.active i { color: #fff; }
+
+    .side-astro { position: relative; height: 230px; margin-top: 14px; }
+    .side-astro .astro { position: absolute; left: 0; bottom: 0; font-size: 8rem; line-height: 1; filter: drop-shadow(0 0 16px rgba(130, 170, 255, .7)); }
+    .side-astro .bell {
+      position: absolute; left: 130px; top: 20px; font-size: 3.2rem; color: #fbbf24;
+      filter: drop-shadow(0 0 14px rgba(251, 191, 36, .9)); animation: ring 2.2s ease-in-out infinite; transform-origin: 50% 0;
+    }
+    @keyframes ring { 0%,100% { transform: rotate(0); } 10%,30% { transform: rotate(14deg); } 20%,40% { transform: rotate(-14deg); } 50% { transform: rotate(0); } }
+
+    /* ===== Center ===== */
+    .reminder-head { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 18px 20px; text-align: left; }
+    .reminder-head .big-bell {
+      font-size: 5rem; color: #fbbf24; filter: drop-shadow(0 0 18px rgba(251, 191, 36, .95)); animation: ring 2.8s ease-in-out infinite; transform-origin: 50% 0;
+    }
+    .reminder-head h1 {
+      font-size: 3.4rem; font-weight: 800; font-style: italic; line-height: 1; margin: 0 0 6px;
+      text-shadow: 0 0 20px rgba(120, 160, 255, .9);
+    }
+    .reminder-head p { margin: 0; font-size: 1.15rem; color: #e0e7ff; }
+
+    .form-card { padding: 24px 26px; margin-top: 16px; }
+    .f-row { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+    .f-row .ic { width: 44px; flex: none; text-align: center; font-size: 2rem; color: #a5b4fc; }
+    .f-row label { flex: 0 0 170px; font-size: 1.2rem; font-weight: 500; margin: 0; }
+    .f-row .control { flex: 1; position: relative; }
+
+    .field {
+      width: 100%; padding: 10px 46px 10px 18px; font-size: 1.2rem; color: #fff; outline: 0;
+      background: rgba(5, 12, 55, .9); border: 2px solid var(--neon-soft); border-radius: 14px;
+      box-shadow: inset 0 0 14px rgba(60, 100, 255, .25), 0 0 10px rgba(60, 100, 255, .35);
+      transition: .2s; appearance: none; -webkit-appearance: none;
+    }
+    .field:focus { border-color: #818cf8; box-shadow: 0 0 20px rgba(129, 140, 248, .8); }
+    .field::placeholder { color: #7c8fd1; }
+    .field option { background: #0a1050; color: #fff; }
+    textarea.field { height: 80px; resize: none; padding-right: 18px; }
+    .control .end-ic { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.3rem; pointer-events: none; }
+    .control .end-ic.top { top: 22px; }
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; right: 0; width: 46px; height: 100%; cursor: pointer; }
+
+    .btn-set {
+      display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px auto 0;
+      width: min(330px, 100%); padding: 12px 24px; font-size: 1.6rem; font-weight: 600; color: #fff; cursor: pointer;
+      background: linear-gradient(90deg, #4c1d95, #7c3aed 50%, #3b82f6);
+      border: 2px solid rgba(196, 181, 253, .8); border-radius: 50px;
+      box-shadow: 0 0 24px rgba(139, 92, 246, .9), inset 0 2px 8px rgba(255, 255, 255, .25); transition: .2s;
+    }
+    .btn-set:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(167, 139, 250, 1); }
+
+    .success {
+      display: flex; align-items: center; gap: 16px; margin: 18px auto 0; width: min(470px, 100%);
+      padding: 12px 24px; border-radius: 20px; position: relative;
+      background: rgba(4, 30, 25, .85); border: 2px solid #22c55e;
+      box-shadow: 0 0 22px rgba(34, 197, 94, .7), inset 0 0 18px rgba(34, 197, 94, .2);
+      transition: opacity .4s, transform .4s;
+    }
+    .success.hide { opacity: 0; transform: translateY(10px); pointer-events: none; }
+    .success .ok {
+      width: 56px; height: 56px; flex: none; border-radius: 50%; display: grid; place-items: center;
+      font-size: 2.2rem; color: #fff; background: linear-gradient(135deg, #4ade80, #16a34a);
+      box-shadow: 0 0 18px rgba(74, 222, 128, .9);
+    }
+    .success b { color: #fde047; font-size: 1.25rem; display: block; }
+    .success span { font-size: 1rem; color: #e5e7eb; }
+    .success .spark { position: absolute; right: 16px; top: 6px; color: #fbbf24; font-size: 1.4rem; }
+
+    /* ===== Right: upcoming ===== */
+    .upcoming { padding: 16px 16px 10px; }
+    .upcoming h3 { display: flex; align-items: center; gap: 14px; font-size: 1.5rem; font-weight: 700; margin: 0 0 12px 6px; }
+    .upcoming h3 i { color: #fbbf24; font-size: 2rem; filter: drop-shadow(0 0 10px rgba(251, 191, 36, .8)); }
+
+    .rem-item {
+      display: flex; align-items: center; gap: 16px; padding: 10px; margin-bottom: 10px; position: relative;
+      background: linear-gradient(180deg, rgba(8, 16, 70, .75), rgba(4, 8, 40, .9));
+      border: 2px solid var(--neon-soft); border-radius: 16px;
+      box-shadow: inset 0 0 18px rgba(60, 100, 255, .22), 0 0 10px rgba(60, 100, 255, .35);
+      animation: pop .4s ease;
+    }
+    @keyframes pop { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+    .rem-thumb {
+      flex: none; width: 140px; height: 100px; border-radius: 12px; border: 2px solid var(--neon-soft);
+      position: relative; overflow: hidden; box-shadow: 0 0 12px rgba(60, 100, 255, .6);
+    }
+    .th-meteor { background: linear-gradient(180deg, #120a3d, #3b1d8a 70%, #0b1030); }
+    .th-meteor::before { content: ""; position: absolute; left: 25%; top: 25%; width: 70px; height: 4px; border-radius: 4px; transform: rotate(35deg); background: linear-gradient(90deg, transparent, #fff); box-shadow: 0 0 10px #a5b4fc; }
+    .th-meteor::after { content: "🌲🌲🌲🌲"; position: absolute; bottom: -6px; left: 0; right: 0; font-size: 1.2rem; letter-spacing: -4px; color: #020510; filter: brightness(.15); }
+    .th-moon { background: radial-gradient(circle at 50% 50%, #fff 0 30%, #bcd7f5 31% 42%, transparent 43%), radial-gradient(circle, #0a1b60, #020512); }
+    .th-mars { background: radial-gradient(circle at 50% 50%, #e8905f 0 34%, #b04a22 35% 44%, transparent 45%), #020512; }
+    .th-comet { background: #050a2a; }
+    .th-comet::before { content: ""; position: absolute; left: 8%; bottom: 12%; width: 100px; height: 6px; border-radius: 6px; transform: rotate(-30deg); transform-origin: left; background: linear-gradient(90deg, #fff, #60a5fa 40%, transparent); box-shadow: 0 0 14px #60a5fa; }
+    .th-default { background: radial-gradient(circle at 40% 40%, #60a5fa, #1e40af 60%, #0a1050); }
+
+    .rem-body { flex: 1; min-width: 0; }
+    .rem-body h5 { font-size: 1.3rem; font-weight: 600; margin: 0 0 6px; padding-right: 36px; }
+    .rem-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 1.05rem; color: #dbe4ff; margin-bottom: 8px; }
+    .rem-meta i { color: #a5b4fc; margin-right: 6px; }
+    .type-badge {
+      display: inline-block; padding: 2px 22px; font-size: 1.05rem; font-weight: 500; border-radius: 20px; color: #fff;
+      background: linear-gradient(90deg, #5b21b6, #7c3aed); border: 1.5px solid #a78bfa; box-shadow: 0 0 10px rgba(139, 92, 246, .8);
+    }
+    .btn-del {
+      position: absolute; top: 8px; right: 12px; background: none; border: 0; color: #d8b4fe; font-size: 1.7rem; cursor: pointer; transition: .2s;
+    }
+    .btn-del:hover { color: #f472b6; transform: scale(1.15); }
+    .empty { display: none; text-align: center; padding: 26px; color: #a5b4fc; font-size: 1.15rem; }
+
+    .tagline-bottom {
+      font-family: "Dancing Script", "Segoe Script", cursive; font-size: 2.3rem; font-weight: 600; text-align: right;
+      text-shadow: 0 0 14px rgba(120, 160, 255, .9); margin-top: 18px;
+    }
+    .tagline-bottom::after {
+      content: ""; display: block; height: 4px; width: 60%; margin: 2px 0 0 auto; border-radius: 4px;
+      background: linear-gradient(90deg, transparent, #c084fc, #ec4899);
+    }
+
+    /* Mobile / tablet */
+    @media (max-width: 991px) {
+      .top-nav { overflow-x: auto; justify-content: flex-start; }
+      .tagline-top { text-align: center; }
+      .tagline-top::after { margin: 4px auto 0; }
+      .side-astro { display: none; }
+      .side-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+    }
+    @media (max-width: 575px) {
+      .reminder-head h1 { font-size: 2.2rem; }
+      .reminder-head .big-bell { font-size: 3.2rem; }
+      .f-row { flex-wrap: wrap; gap: 6px; }
+      .f-row label { flex: 1; }
+      .f-row .control { flex: 1 1 100%; }
+      .rem-thumb { width: 90px; height: 80px; }
+      .rem-body h5 { font-size: 1.1rem; }
+      .tagline-bottom { text-align: center; }
+      .tagline-bottom::after { margin: 2px auto 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="stars"></div>
+
+  <div class="page">
+
+    <!-- ===== Top bar ===== -->
+    <header class="row align-items-center g-3 mb-3">
+      <div class="col-12 col-lg-3">
+        <div class="brand">
+          <div class="mark">S</div>
+          <div>
+            <div class="title">SPJS<span>Logics</span></div>
+            <div class="sub">Astronomy Platform</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-5 col-xl-6">
+        <nav class="top-nav" id="topNav">
+          <a href="#"><i class="bi bi-house-fill"></i> Home</a>
+          <a href="#"><i class="bi bi-calendar3"></i> Calendar</a>
+          <a href="#"><i class="bi bi-info-circle-fill"></i> Information</a>
+          <a href="#"><i class="bi bi-bell-fill"></i> Notifications</a>
+        </nav>
+      </div>
+
+      <div class="col-12 col-lg-4 col-xl-3">
+        <div class="d-flex flex-column align-items-lg-end align-items-center gap-2">
+          <div class="dropdown">
+            <a href="#" class="user-pill text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="av"><i class="bi bi-person-fill"></i></span> Jyoti <i class="bi bi-chevron-down"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+              <li><a class="dropdown-item" href="#">Profile</a></li>
+              <li><a class="dropdown-item" href="#">Settings</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="#">Logout</a></li>
+            </ul>
+          </div>
+          <div class="tagline-top d-none d-lg-block">Never Miss a Meteor Event!</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="row g-3">
+
+      <!-- ===== Sidebar ===== -->
+      <aside class="col-12 col-lg-2">
+        <a href="#" class="btn-back"><i class="bi bi-arrow-left"></i> Back</a>
+
+        <nav class="side-menu neon" id="sideMenu">
+          <a href="#"><i class="bi bi-calendar3"></i> Dashboard</a>
+          <a href="#"><i class="bi bi-star-fill"></i> Events</a>
+          <a href="#" class="active"><i class="bi bi-bell-fill"></i> Set Reminder</a>
+          <a href="#"><i class="bi bi-gear-fill"></i> Settings</a>
+          <a href="#"><i class="bi bi-box-arrow-right"></i> Logout</a>
+        </nav>
+
+        <div class="side-astro d-none d-lg-block">
+          <div class="bell"><i class="bi bi-bell-fill"></i></div>
+          <div class="astro">🧑‍🚀</div>
+        </div>
+      </aside>
+
+      <!-- ===== Center ===== -->
+      <section class="col-12 col-lg-5">
+        <div class="reminder-head neon">
+          <i class="bi bi-bell-fill big-bell"></i>
+          <div>
+            <h1>Set Reminder</h1>
+            <p>Get notified about meteor showers and events</p>
+          </div>
+        </div>
+
+        <form class="form-card neon" id="reminderForm" novalidate>
+          <div class="f-row">
+            <div class="ic"><i class="bi bi-calendar3"></i></div>
+            <label for="eventSel">Select Event</label>
+            <div class="control">
+              <select class="field" id="eventSel">
+                <option value="quad" selected>Quadrantid Meteor Shower</option>
+                <option value="moon">Full Moon</option>
+                <option value="mars">Mars at Opposition</option>
+                <option value="comet">Comet C/2025 A6</option>
+              </select>
+              <i class="bi bi-chevron-down end-ic"></i>
+            </div>
+          </div>
+
+          <div class="f-row">
+            <div class="ic"><i class="bi bi-calendar3"></i></div>
+            <label for="dateInp">Date</label>
+            <div class="control">
+              <input type="date" class="field" id="dateInp" value="2026-01-03">
+              <i class="bi bi-calendar3 end-ic"></i>
+            </div>
+          </div>
+
+          <div class="f-row">
+            <div class="ic"><i class="bi bi-clock"></i></div>
+            <label for="timeInp">Time</label>
+            <div class="control">
+              <input type="time" class="field" id="timeInp" value="20:00">
+              <i class="bi bi-clock end-ic"></i>
+            </div>
+          </div>
+
+          <div class="f-row">
+            <div class="ic"><i class="bi bi-bell-fill"></i></div>
+            <label for="typeSel">Reminder Type</label>
+            <div class="control">
+              <select class="field" id="typeSel">
+                <option selected>Notification</option>
+                <option>Reminder</option>
+                <option>Email</option>
+              </select>
+              <i class="bi bi-chevron-down end-ic"></i>
+            </div>
+          </div>
+
+          <div class="f-row align-items-start">
+            <div class="ic"><i class="bi bi-chat-left-text"></i></div>
+            <label for="noteInp">Add Note (Optional)</label>
+            <div class="control">
+              <textarea class="field" id="noteInp" placeholder="E.g. Look at the sky tonight!"></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-set"><i class="bi bi-bell-fill"></i> Set Reminder <i class="bi bi-arrow-right"></i></button>
+        </form>
+
+        <div class="success" id="successBox">
+          <div class="ok"><i class="bi bi-check-lg"></i></div>
+          <div>
+            <b>Reminder Set Successfully!</b>
+            <span>You will be notified at the selected time.</span>
+          </div>
+          <i class="bi bi-stars spark"></i>
+        </div>
+      </section>
+
+      <!-- ===== Right: upcoming reminders ===== -->
+      <section class="col-12 col-lg-5">
+        <div class="upcoming neon">
+          <h3><i class="bi bi-star-fill"></i> Your Upcoming Reminders</h3>
+
+          <div id="remList">
+            <article class="rem-item">
+              <div class="rem-thumb th-meteor"></div>
+              <div class="rem-body">
+                <h5>Quadrantid Meteor Shower</h5>
+                <div class="rem-meta"><span><i class="bi bi-calendar3"></i>Jan 03, 2026</span><span><i class="bi bi-clock"></i>08:00 PM</span></div>
+                <span class="type-badge">Notification</span>
+              </div>
+              <button class="btn-del" title="Delete reminder" aria-label="Delete reminder"><i class="bi bi-trash3-fill"></i></button>
+            </article>
+
+            <article class="rem-item">
+              <div class="rem-thumb th-moon"></div>
+              <div class="rem-body">
+                <h5>Full Moon</h5>
+                <div class="rem-meta"><span><i class="bi bi-calendar3"></i>Jan 17, 2026</span><span><i class="bi bi-clock"></i>09:00 PM</span></div>
+                <span class="type-badge">Notification</span>
+              </div>
+              <button class="btn-del" title="Delete reminder" aria-label="Delete reminder"><i class="bi bi-trash3-fill"></i></button>
+            </article>
+
+            <article class="rem-item">
+              <div class="rem-thumb th-mars"></div>
+              <div class="rem-body">
+                <h5>Mars at Opposition</h5>
+                <div class="rem-meta"><span><i class="bi bi-calendar3"></i>Jan 24, 2026</span><span><i class="bi bi-clock"></i>10:00 PM</span></div>
+                <span class="type-badge">Reminder</span>
+              </div>
+              <button class="btn-del" title="Delete reminder" aria-label="Delete reminder"><i class="bi bi-trash3-fill"></i></button>
+            </article>
+
+            <article class="rem-item">
+              <div class="rem-thumb th-comet"></div>
+              <div class="rem-body">
+                <h5>Comet C/2025 A6</h5>
+                <div class="rem-meta"><span><i class="bi bi-calendar3"></i>Jan 26, 2026</span><span><i class="bi bi-clock"></i>09:30 PM</span></div>
+                <span class="type-badge">Reminder</span>
+              </div>
+              <button class="btn-del" title="Delete reminder" aria-label="Delete reminder"><i class="bi bi-trash3-fill"></i></button>
+            </article>
+          </div>
+
+          <div class="empty" id="emptyMsg">No reminders yet. Set your first one!</div>
+        </div>
+
+        <div class="tagline-bottom d-none d-lg-block">Explore. Observe. Remember.</div>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Twinkling stars
+    const starsEl = document.getElementById('stars');
+    for (let i = 0; i < 160; i++) {
+      const s = document.createElement('div');
+      const size = Math.random() * 2.5 + 0.5;
+      s.className = 'star';
+      s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;`;
+      starsEl.appendChild(s);
+    }
+
+    // Event presets (selecting an event fills in date and time)
+    const EVENTS = {
+      quad:  { name: 'Quadrantid Meteor Shower', date: '2026-01-03', time: '20:00', thumb: 'th-meteor' },
+      moon:  { name: 'Full Moon',                date: '2026-01-17', time: '21:00', thumb: 'th-moon' },
+      mars:  { name: 'Mars at Opposition',       date: '2026-01-24', time: '22:00', thumb: 'th-mars' },
+      comet: { name: 'Comet C/2025 A6',          date: '2026-01-26', time: '21:30', thumb: 'th-comet' }
+    };
+    const $ = id => document.getElementById(id);
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+    $('eventSel').addEventListener('change', e => {
+      const ev = EVENTS[e.target.value];
+      $('dateInp').value = ev.date;
+      $('timeInp').value = ev.time;
+    });
+
+    function fmtDate(d) {
+      const [y, m, day] = d.split('-').map(Number);
+      return `${MONTHS[m - 1]} ${String(day).padStart(2, '0')}, ${y}`;
+    }
+    function fmtTime(t) {
+      const [h, m] = t.split(':').map(Number);
+      return `${String(h % 12 || 12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+    }
+    function esc(s) {
+      return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    const list = $('remList');
+    function updateEmpty() {
+      $('emptyMsg').style.display = list.children.length ? 'none' : 'block';
+    }
+
+    // Set a reminder
+    let hideTimer;
+    $('reminderForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const ev = EVENTS[$('eventSel').value];
+      const date = $('dateInp').value, time = $('timeInp').value;
+      if (!date || !time) { alert('Please choose a date and time.'); return; }
+
+      const card = document.createElement('article');
+      card.className = 'rem-item';
+      card.innerHTML = `
+        <div class="rem-thumb ${ev.thumb}"></div>
+        <div class="rem-body">
+          <h5>${esc(ev.name)}</h5>
+          <div class="rem-meta"><span><i class="bi bi-calendar3"></i>${fmtDate(date)}</span><span><i class="bi bi-clock"></i>${fmtTime(time)}</span></div>
+          <span class="type-badge">${esc($('typeSel').value)}</span>
+        </div>
+        <button class="btn-del" title="Delete reminder" aria-label="Delete reminder"><i class="bi bi-trash3-fill"></i></button>`;
+      list.insertBefore(card, list.firstChild);
+      updateEmpty();
+
+      // Show success banner
+      const box = $('successBox');
+      box.classList.remove('hide');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => box.classList.add('hide'), 3500);
+      $('noteInp').value = '';
+    });
+
+    // Delete reminders (event delegation)
+    list.addEventListener('click', e => {
+      const btn = e.target.closest('.btn-del');
+      if (btn) { btn.closest('.rem-item').remove(); updateEmpty(); }
+    });
+
+    // Active states for nav links
+    function activate(containerId) {
+      document.querySelectorAll('#' + containerId + ' a').forEach(link => {
+        link.addEventListener('click', e => {
+          e.preventDefault();
+          document.querySelectorAll('#' + containerId + ' a').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+        });
+      });
+    }
+    activate('topNav');
+    activate('sideMenu');
+  </script>
+</body>
+</html>
