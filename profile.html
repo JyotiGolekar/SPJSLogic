@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPJSLogics – Astronomy Platform | Profile Settings</title>
+
+  <!-- Bootstrap 5 + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --neon: rgba(90, 120, 255, .6);
+      --violet: #7c3aed;
+      --panel: rgba(6, 10, 50, .78);
+      --panel-dark: rgba(3, 6, 32, .9);
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #fff; min-height: 100vh; overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 12% 95%, rgba(168, 85, 247, .45), transparent 40%),
+        radial-gradient(ellipse at 90% 15%, rgba(59, 70, 255, .3), transparent 40%),
+        linear-gradient(180deg, #02030f 0%, #05072e 60%, #0a0a3d 100%);
+      background-attachment: fixed;
+    }
+
+    /* Stars */
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .star { position: absolute; border-radius: 50%; background: #fff; animation: twinkle 3s infinite ease-in-out; }
+    @keyframes twinkle { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+
+    .page { position: relative; z-index: 1; max-width: 1500px; margin: 0 auto; padding: 18px 26px 70px; }
+
+    /* Neon panel */
+    .neon {
+      background: var(--panel);
+      border: 2px solid var(--neon); border-radius: 26px;
+      box-shadow: 0 0 20px rgba(70, 100, 255, .45), inset 0 0 24px rgba(70, 100, 255, .15);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* ===== Top bar ===== */
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand .mark {
+      font-size: 3.8rem; font-weight: 900; font-style: italic; line-height: 1;
+      background: linear-gradient(135deg, #a78bfa, #22d3ee, #f472b6);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 10px rgba(139, 92, 246, .9));
+    }
+    .brand .title { font-size: 2.5rem; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+    .brand .title span {
+      background: linear-gradient(90deg, #818cf8, #22d3ee);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .brand .sub { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; color: #e0e7ff; }
+    .brand .sub::before, .brand .sub::after { content: ""; width: 34px; height: 1px; background: #a5b4fc; }
+
+    .bell-btn {
+      position: relative; width: 88px; height: 62px; border-radius: 40px; display: grid; place-items: center;
+      font-size: 1.8rem; color: #fff; background: var(--panel-dark); border: 2px solid var(--neon);
+      box-shadow: 0 0 14px rgba(70, 100, 255, .5); cursor: pointer;
+    }
+    .bell-btn .count {
+      position: absolute; top: 2px; right: 10px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px;
+      background: #ef4444; font-size: .85rem; font-weight: 700; display: grid; place-items: center;
+      box-shadow: 0 0 10px rgba(239, 68, 68, .9);
+    }
+    .user-pill {
+      display: inline-flex; align-items: center; gap: 10px; padding: 6px 18px 6px 8px; border-radius: 40px;
+      background: var(--panel-dark); border: 2px solid var(--neon); color: #fff; font-weight: 600; font-size: 1.2rem;
+      box-shadow: 0 0 14px rgba(70, 100, 255, .5); text-decoration: none;
+    }
+    .user-pill:hover { color: #fff; }
+    .mini-av {
+      width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 1.4rem;
+      background: linear-gradient(135deg, #c4b5fd, #6d28d9); border: 2px solid #fff;
+    }
+
+    /* ===== Sidebar ===== */
+    .side { padding: 18px 12px; }
+    .side a {
+      display: flex; align-items: center; gap: 20px; padding: 14px 20px; margin-bottom: 8px;
+      color: #fff; text-decoration: none; font-size: 1.35rem; border-radius: 20px; transition: .2s;
+    }
+    .side a i { font-size: 2rem; width: 40px; text-align: center; color: #e0e7ff; }
+    .side a:hover { background: rgba(90, 120, 255, .18); color: #fff; }
+    .side a.active {
+      background: linear-gradient(90deg, #4c1d95, #7c3aed); border: 2px solid #a78bfa; font-weight: 600;
+      box-shadow: 0 0 22px rgba(124, 58, 237, .95);
+    }
+    .side-art { position: relative; height: 300px; margin-top: 10px; overflow: hidden; border-radius: 0 0 22px 22px; }
+    .side-art .planet {
+      position: absolute; left: -90px; bottom: -120px; width: 330px; height: 330px; border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(160, 190, 255, .55), transparent 40%),
+        radial-gradient(circle at 40% 40%, #2a3f9e, #101a5c 60%, #060a30);
+      box-shadow: 0 0 40px rgba(124, 130, 255, .55);
+    }
+    .side-art .scope { position: absolute; left: 36px; bottom: 6px; font-size: 6.5rem; line-height: 1; filter: drop-shadow(0 0 12px rgba(140, 150, 255, .6)); }
+    .side-art .trees { position: absolute; left: 0; right: 0; bottom: -10px; font-size: 2.6rem; letter-spacing: -10px; color: #020510; filter: brightness(.1); }
+
+    /* ===== Main panel ===== */
+    .main-panel { overflow: hidden; }
+    .main-head { display: flex; align-items: center; gap: 20px; padding: 18px 30px; border-bottom: 1px solid rgba(90, 120, 255, .35); }
+    .main-head h1 { display: flex; align-items: center; gap: 18px; font-size: 2.4rem; font-weight: 700; margin: 0; white-space: nowrap; }
+    .main-head h1 i { font-size: 2.6rem; }
+    .main-head .line { flex: 1; height: 1px; background: rgba(120, 150, 255, .6); }
+    .main-head p { margin: 0; font-size: 1.25rem; color: #e0e7ff; }
+
+    .profile-top { position: relative; padding: 26px 36px 26px; display: flex; align-items: center; gap: 56px; }
+    .big-av-wrap { position: relative; flex: none; }
+    .big-av {
+      width: 300px; height: 300px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 7rem; font-weight: 800; position: relative;
+      background:
+        radial-gradient(circle at 60% 40%, #8b6dd6, #3b2a7a 60%, #130c3a);
+      border: 5px solid #8b5cf6; outline: 3px solid #4f46e5; outline-offset: 8px;
+      box-shadow: 0 0 36px rgba(139, 92, 246, .95), inset 0 0 30px rgba(0, 0, 0, .5);
+      overflow: hidden;
+    }
+    .big-av img { width: 100%; height: 100%; object-fit: cover; }
+    .cam-btn {
+      position: absolute; right: 2px; bottom: 6px; width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 2.2rem; color: #fff; cursor: pointer; background: #0a0f4a; border: 3px solid #6366f1;
+      box-shadow: 0 0 20px rgba(99, 102, 241, .9); transition: .2s;
+    }
+    .cam-btn:hover { transform: scale(1.08); }
+
+    .info { flex: 1; min-width: 0; position: relative; z-index: 2; }
+    .info h2 { display: flex; align-items: center; gap: 16px; font-size: 3.2rem; font-weight: 700; margin: 0 0 16px; }
+    .edit-ico { background: none; border: 0; color: #e0e7ff; font-size: 1.7rem; cursor: pointer; padding: 0; transition: .2s; }
+    .edit-ico:hover { color: #a78bfa; transform: scale(1.15); }
+    .email-row { display: flex; align-items: center; gap: 18px; font-size: 1.7rem; margin-bottom: 18px; }
+    .email-row i.m { font-size: 2.2rem; color: #e0e7ff; }
+    .badge-pill {
+      display: inline-flex; align-items: center; gap: 12px; padding: 8px 26px; font-size: 1.4rem; font-weight: 500;
+      background: rgba(20, 20, 100, .7); border: 2px solid #6366f1; border-radius: 30px;
+      box-shadow: 0 0 16px rgba(99, 102, 241, .6);
+    }
+    .badge-pill i { color: #fbbf24; font-size: 1.7rem; filter: drop-shadow(0 0 6px rgba(251, 191, 36, .8)); }
+    .info hr { margin: 28px 0 0; border: 0; height: 1px; background: rgba(90, 130, 255, .55); opacity: 1; width: 90%; }
+
+    .comet {
+      position: absolute; right: 30px; top: 10px; width: 280px; height: 160px; pointer-events: none;
+    }
+    .comet::before {
+      content: ""; position: absolute; left: 0; bottom: 20px; width: 260px; height: 4px; border-radius: 4px;
+      transform: rotate(-28deg); transform-origin: right; background: linear-gradient(90deg, transparent, #f472b6, #fff);
+      box-shadow: 0 0 14px #f472b6;
+    }
+    .comet::after {
+      content: ""; position: absolute; right: 30px; bottom: 6px; width: 12px; height: 12px; border-radius: 50%;
+      background: #fff; box-shadow: 0 0 18px 6px rgba(244, 114, 182, .9);
+    }
+
+    /* Settings rows */
+    .rows { padding: 0 40px 10px; }
+    .set-row {
+      display: flex; align-items: center; gap: 20px; padding: 8px 26px; margin-bottom: 8px; min-height: 66px;
+      background: rgba(5, 10, 60, .65); border: 2px solid var(--neon); border-radius: 36px;
+      box-shadow: inset 0 0 16px rgba(70, 100, 255, .2), 0 0 12px rgba(70, 100, 255, .3);
+    }
+    .set-row .ic { width: 40px; font-size: 1.9rem; color: #e0e7ff; text-align: center; flex: none; }
+    .set-row .lbl { flex: 0 0 290px; font-size: 1.35rem; color: #e0e7ff; }
+    .set-row .colon { flex: none; width: 20px; text-align: center; color: #c7d2fe; }
+    .set-row .val { flex: 1; font-size: 1.45rem; font-weight: 500; min-width: 0; }
+    .set-row .val input {
+      width: 100%; background: rgba(0, 0, 40, .7); border: 2px solid #6366f1; border-radius: 14px;
+      color: #fff; font-size: 1.35rem; padding: 2px 14px; outline: 0; box-shadow: 0 0 12px rgba(99, 102, 241, .6);
+    }
+
+    /* Toggle */
+    .switch { position: relative; width: 76px; height: 40px; flex: none; cursor: pointer; }
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .switch .track {
+      position: absolute; inset: 0; border-radius: 40px; background: #4338ca; border: 2px solid #818cf8;
+      box-shadow: 0 0 16px rgba(129, 140, 248, .9); transition: .3s;
+    }
+    .switch .track::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 30px; height: 30px; border-radius: 50%; background: #fff;
+      transition: .3s; transform: translateX(36px);
+    }
+    .switch input:not(:checked) + .track { background: #1e1b4b; border-color: #4b5563; box-shadow: none; }
+    .switch input:not(:checked) + .track::after { transform: none; background: #9ca3af; }
+    .switch input:focus-visible + .track { outline: 2px solid #fff; outline-offset: 2px; }
+
+    /* Bottom buttons */
+    .actions { display: flex; gap: 60px; padding: 10px 40px 30px; }
+    .btn-action {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 22px; position: relative;
+      padding: 14px 24px; font-size: 1.7rem; font-weight: 500; color: #fff; cursor: pointer; text-decoration: none;
+      border-radius: 40px; transition: .2s;
+    }
+    .btn-pass { background: rgba(5, 10, 60, .7); border: 2px solid var(--neon); box-shadow: 0 0 16px rgba(70, 100, 255, .5), inset 0 0 14px rgba(70, 100, 255, .2); }
+    .btn-pass .chev { position: absolute; right: 32px; font-size: 1.6rem; }
+    .btn-logout {
+      background: linear-gradient(180deg, rgba(120, 10, 30, .6), rgba(60, 5, 20, .8));
+      border: 2px solid #ef4444; box-shadow: 0 0 22px rgba(239, 68, 68, .85), inset 0 0 18px rgba(239, 68, 68, .3);
+      font-weight: 600;
+    }
+    .btn-action:hover { color: #fff; transform: translateY(-2px); }
+    .btn-pass:hover { box-shadow: 0 0 28px rgba(100, 130, 255, .95); }
+    .btn-logout:hover { box-shadow: 0 0 34px rgba(239, 68, 68, 1); }
+    .btn-action i.lead-ic { font-size: 2.1rem; }
+
+    .footer-note {
+      position: fixed; left: 0; right: 0; bottom: 10px; z-index: 1; display: flex; align-items: center; justify-content: center;
+      gap: 22px; color: #a5b4fc; font-size: 1.1rem; pointer-events: none;
+    }
+    .footer-note::before, .footer-note::after { content: ""; width: 26%; height: 1px; background: rgba(120, 150, 255, .5); }
+
+    /* Modals */
+    .modal-content {
+      background: rgba(6, 10, 50, .97); color: #fff; border: 2px solid var(--neon); border-radius: 24px;
+      box-shadow: 0 0 40px rgba(99, 102, 241, .6);
+    }
+    .modal-header, .modal-footer { border-color: rgba(120, 150, 255, .25); }
+    .modal .form-control {
+      background: rgba(0, 0, 40, .8); color: #fff; border: 2px solid var(--neon); border-radius: 14px;
+    }
+    .modal .form-control:focus { background: rgba(0, 0, 40, .9); color: #fff; border-color: #818cf8; box-shadow: 0 0 14px rgba(129, 140, 248, .7); }
+    .modal label { color: #a5b4fc; font-weight: 600; }
+    .btn-glow {
+      color: #fff; font-weight: 700; padding: 8px 28px; border-radius: 30px; border: 2px solid #a78bfa;
+      background: linear-gradient(90deg, #4c1d95, #7c3aed); box-shadow: 0 0 16px rgba(124, 58, 237, .8);
+    }
+    .btn-glow:hover { color: #fff; box-shadow: 0 0 26px rgba(167, 139, 250, 1); }
+    .btn-danger-glow {
+      color: #fff; font-weight: 700; padding: 8px 28px; border-radius: 30px; border: 2px solid #ef4444;
+      background: linear-gradient(180deg, rgba(180, 20, 40, .7), rgba(90, 8, 25, .9)); box-shadow: 0 0 16px rgba(239, 68, 68, .7);
+    }
+    .btn-danger-glow:hover { color: #fff; box-shadow: 0 0 26px rgba(239, 68, 68, 1); }
+
+    /* Toast */
+    .toast-msg {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); z-index: 2000;
+      padding: 10px 26px; border-radius: 30px; font-weight: 600;
+      background: rgba(6, 10, 50, .96); border: 2px solid #818cf8; box-shadow: 0 0 22px rgba(129, 140, 248, .8);
+      transition: transform .35s;
+    }
+    .toast-msg.show { transform: translateX(-50%) translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 991px) {
+      .side { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; padding: 10px; }
+      .side a { font-size: 1.1rem; padding: 10px 12px; gap: 12px; margin: 0; }
+      .side a i { font-size: 1.5rem; width: 28px; }
+      .side-art { display: none; }
+      .profile-top { flex-direction: column; text-align: center; gap: 24px; padding: 22px 16px; }
+      .info h2, .email-row { justify-content: center; }
+      .info hr { margin-left: auto; margin-right: auto; }
+      .comet { display: none; }
+      .set-row .lbl { flex: 0 0 200px; }
+      .actions { gap: 20px; padding: 10px 24px 26px; }
+    }
+    @media (max-width: 767px) {
+      .page { padding: 12px 12px 60px; }
+      .brand .title { font-size: 1.8rem; }
+      .brand .mark { font-size: 2.8rem; }
+      .brand .sub { font-size: .95rem; }
+      .main-head { flex-wrap: wrap; padding: 14px 18px; gap: 6px; }
+      .main-head h1 { font-size: 1.7rem; }
+      .main-head .line { display: none; }
+      .main-head p { font-size: 1rem; flex: 1 1 100%; }
+      .big-av { width: 200px; height: 200px; font-size: 5rem; }
+      .cam-btn { width: 60px; height: 60px; font-size: 1.6rem; }
+      .info h2 { font-size: 2.2rem; }
+      .email-row { font-size: 1.2rem; }
+      .badge-pill { font-size: 1.1rem; }
+      .rows { padding: 0 14px 6px; }
+      .set-row { flex-wrap: wrap; gap: 4px 12px; padding: 10px 18px; border-radius: 26px; }
+      .set-row .lbl { flex: 1; font-size: 1.1rem; }
+      .set-row .colon { display: none; }
+      .set-row .val { flex: 1 1 70%; font-size: 1.2rem; }
+      .actions { flex-direction: column; gap: 12px; padding: 8px 14px 22px; }
+      .btn-action { font-size: 1.3rem; }
+      .footer-note { font-size: .9rem; gap: 10px; }
+      .footer-note::before, .footer-note::after { width: 8%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="stars"></div>
+  <div class="toast-msg" id="toast"></div>
+
+  <div class="page">
+
+    <!-- ===== Top bar ===== -->
+    <header class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+      <div class="brand">
+        <div class="mark">S</div>
+        <div>
+          <div class="title">SPJS<span>Logics</span></div>
+          <div class="sub">Astronomy Platform</div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <div class="bell-btn" title="Notifications"><i class="bi bi-bell-fill"></i><span class="count">2</span></div>
+        <div class="dropdown">
+          <a href="#" class="user-pill" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="mini-av" id="miniAv">J</span> <span id="userShort">Jyoti</span> <i class="bi bi-chevron-down"></i>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+            <li><a class="dropdown-item" href="#">Profile Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <div class="row g-3">
+
+      <!-- ===== Sidebar ===== -->
+      <aside class="col-12 col-lg-3">
+        <div class="neon">
+          <nav class="side" id="sideMenu">
+            <a href="#"><i class="bi bi-house-fill"></i> Dashboard</a>
+            <a href="#"><i class="bi bi-calendar3"></i> Events</a>
+            <a href="#"><i class="bi bi-bell-fill"></i> Reminders</a>
+            <a href="#" class="active"><i class="bi bi-gear-fill"></i> Profile Settings</a>
+            <a href="#"><i class="bi bi-bar-chart-fill"></i> About</a>
+          </nav>
+          <div class="side-art d-none d-lg-block">
+            <div class="planet"></div>
+            <div class="scope">🔭</div>
+            <div class="trees">🌲🌲🌲🌲🌲🌲</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ===== Main ===== -->
+      <section class="col-12 col-lg-9">
+        <div class="neon main-panel">
+
+          <div class="main-head">
+            <h1><i class="bi bi-gear-fill"></i> Profile Settings</h1>
+            <span class="line"></span>
+            <p>Manage your account details</p>
+          </div>
+
+          <!-- Profile top -->
+          <div class="profile-top">
+            <div class="comet"></div>
+
+            <div class="big-av-wrap">
+              <div class="big-av" id="bigAv">J</div>
+              <label class="cam-btn" for="photoInput" title="Change photo"><i class="bi bi-camera-fill"></i></label>
+              <input type="file" id="photoInput" accept="image/*" hidden>
+            </div>
+
+            <div class="info">
+              <h2><span id="fullName">Jyoti Golekar</span>
+                <button class="edit-ico" data-edit="fullName" title="Edit name"><i class="bi bi-pencil-fill"></i></button>
+              </h2>
+              <div class="email-row">
+                <i class="bi bi-envelope-fill m"></i><span id="topEmail">jyoti@gmail.com</span>
+                <button class="edit-ico" data-edit="email" title="Edit email"><i class="bi bi-pencil-fill"></i></button>
+              </div>
+              <span class="badge-pill"><i class="bi bi-star-fill"></i> Astronomy Enthusiast</span>
+              <hr>
+            </div>
+          </div>
+
+          <!-- Settings rows -->
+          <div class="rows">
+            <div class="set-row">
+              <span class="ic"><i class="bi bi-person-fill"></i></span>
+              <span class="lbl">Display Name</span><span class="colon">:</span>
+              <span class="val" id="dispName">Jyoti</span>
+              <button class="edit-ico" data-edit="display" title="Edit display name"><i class="bi bi-pencil-fill"></i></button>
+            </div>
+
+            <div class="set-row">
+              <span class="ic"><i class="bi bi-envelope-fill"></i></span>
+              <span class="lbl">Email Address</span><span class="colon">:</span>
+              <span class="val" id="rowEmail">jyoti@gmail.com</span>
+              <button class="edit-ico" data-edit="email" title="Edit email"><i class="bi bi-pencil-fill"></i></button>
+            </div>
+
+            <div class="set-row">
+              <span class="ic"><i class="bi bi-bell-fill"></i></span>
+              <span class="lbl">Notification Preferences</span><span class="colon">:</span>
+              <span class="val" id="notifText">Enabled</span>
+              <label class="switch" aria-label="Toggle notifications">
+                <input type="checkbox" id="notifToggle" checked><span class="track"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="actions">
+            <a href="#" class="btn-action btn-pass" data-bs-toggle="modal" data-bs-target="#passModal">
+              <i class="bi bi-lock-fill lead-ic"></i> Change Password <i class="bi bi-chevron-right chev"></i>
+            </a>
+            <a href="#" class="btn-action btn-logout" data-bs-toggle="modal" data-bs-target="#logoutModal">
+              <i class="bi bi-box-arrow-right lead-ic"></i> Logout
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="footer-note">SPJSLogics <span>•</span> Dream Big <span>•</span> Explore More</div>
+
+  <!-- Edit modal (shared) -->
+  <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-pencil-fill me-2" style="color:#a78bfa"></i><span id="editTitle">Edit</span></h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <label for="editInput" class="form-label" id="editLabel">Value</label>
+          <input type="text" class="form-control" id="editInput">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-glow" id="saveEdit">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change password modal -->
+  <div class="modal fade" id="passModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-lock-fill me-2" style="color:#a78bfa"></i>Change Password</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3"><label for="curPass" class="form-label">Current password</label><input type="password" class="form-control" id="curPass" autocomplete="current-password"></div>
+          <div class="mb-3"><label for="newPass" class="form-label">New password</label><input type="password" class="form-control" id="newPass" autocomplete="new-password"></div>
+          <div><label for="confPass" class="form-label">Confirm new password</label><input type="password" class="form-control" id="confPass" autocomplete="new-password"></div>
+          <div class="mt-2 small" id="passErr" style="color:#fca5a5"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-glow" id="savePass">Update Password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logout modal -->
+  <div class="modal fade" id="logoutModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content text-center">
+        <div class="modal-body p-4">
+          <i class="bi bi-box-arrow-right" style="font-size:2.6rem;color:#fca5a5"></i>
+          <h5 class="mt-2">Log out of SPJSLogics?</h5>
+          <p class="mb-0" style="color:#a5b4fc">You can log back in anytime.</p>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn-glow" data-bs-dismiss="modal">Stay</button>
+          <button type="button" class="btn-danger-glow" id="confirmLogout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+
+    // Twinkling stars
+    for (let i = 0; i < 170; i++) {
+      const s = document.createElement('div');
+      const size = Math.random() * 2.5 + 0.5;
+      s.className = 'star';
+      s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;`;
+      $('stars').appendChild(s);
+    }
+
+    // Toast
+    let toastTimer;
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    // Edit fields (full name, display name, email)
+    const FIELDS = {
+      fullName: { title: 'Edit Name',          label: 'Full name',     get: () => $('fullName').textContent },
+      display:  { title: 'Edit Display Name',  label: 'Display name',  get: () => $('dispName').textContent },
+      email:    { title: 'Edit Email Address', label: 'Email address', get: () => $('rowEmail').textContent }
+    };
+    let editing = null;
+    const editModal = new bootstrap.Modal($('editModal'));
+
+    document.querySelectorAll('[data-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        editing = btn.dataset.edit;
+        $('editTitle').textContent = FIELDS[editing].title;
+        $('editLabel').textContent = FIELDS[editing].label;
+        $('editInput').value = FIELDS[editing].get();
+        $('editInput').type = editing === 'email' ? 'email' : 'text';
+        editModal.show();
+      });
+    });
+    $('editModal').addEventListener('shown.bs.modal', () => $('editInput').focus());
+
+    function applyInitial(name) {
+      const ch = (name.trim().charAt(0) || 'J').toUpperCase();
+      $('miniAv').textContent = ch;
+      if (!$('bigAv').querySelector('img')) $('bigAv').textContent = ch;
+    }
+
+    $('saveEdit').addEventListener('click', () => {
+      const v = $('editInput').value.trim();
+      if (!v) { showToast('Please enter a value'); return; }
+      if (editing === 'email' && !/^\S+@\S+\.\S+$/.test(v)) { showToast('Enter a valid email'); return; }
+
+      if (editing === 'fullName') {
+        $('fullName').textContent = v;
+      } else if (editing === 'display') {
+        $('dispName').textContent = v;
+        $('userShort').textContent = v;
+        applyInitial(v);
+      } else {
+        $('rowEmail').textContent = v;
+        $('topEmail').textContent = v;
+      }
+      editModal.hide();
+      showToast('Saved');
+    });
+    $('editInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('saveEdit').click(); });
+
+    // Notification toggle
+    $('notifToggle').addEventListener('change', e => {
+      $('notifText').textContent = e.target.checked ? 'Enabled' : 'Disabled';
+      showToast('Notifications ' + (e.target.checked ? 'enabled' : 'disabled'));
+    });
+
+    // Change photo (preview only)
+    $('photoInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        $('bigAv').innerHTML = '';
+        const img = document.createElement('img');
+        img.src = ev.target.result; img.alt = 'Profile photo';
+        $('bigAv').appendChild(img);
+        showToast('Photo updated');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Change password
+    $('savePass').addEventListener('click', () => {
+      const cur = $('curPass').value, n = $('newPass').value, c = $('confPass').value;
+      const err = $('passErr');
+      if (!cur || !n || !c) { err.textContent = 'Please fill in all fields.'; return; }
+      if (n.length < 8)     { err.textContent = 'New password must be at least 8 characters.'; return; }
+      if (n !== c)          { err.textContent = 'Passwords do not match.'; return; }
+      err.textContent = '';
+      bootstrap.Modal.getInstance($('passModal')).hide();
+      ['curPass', 'newPass', 'confPass'].forEach(id => $(id).value = '');
+      showToast('Password updated');
+      // TODO: send to your backend here
+    });
+
+    // Logout
+    $('confirmLogout').addEventListener('click', () => {
+      bootstrap.Modal.getInstance($('logoutModal')).hide();
+      showToast('Logged out');
+      // setTimeout(() => window.location.href = 'login.html', 800);
+    });
+
+    // Sidebar active state
+    document.querySelectorAll('#sideMenu a').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelectorAll('#sideMenu a').forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
