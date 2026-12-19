@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About SPJSLogics | Astronomy Platform</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;0,800;1,400;1,600;1,800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #050818;
+      --neon-blue: #3aa0ff;
+      --neon-cyan: #19e3ff;
+      --neon-purple: #a24bff;
+      --gold: #ffc83d;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Poppins', system-ui, sans-serif;
+      background: var(--bg);
+      color: #e8ecff;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ---------- Background layers ---------- */
+    #stars { position: fixed; inset: 0; z-index: -2; width: 100%; height: 100%; }
+    .nebula {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 25%, rgba(162,75,255,.22), transparent 40%),
+        radial-gradient(circle at 85% 60%, rgba(58,160,255,.2), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(25,227,255,.12), transparent 50%);
+      animation: nebulaShift 14s ease-in-out infinite alternate;
+    }
+    @keyframes nebulaShift { to { filter: hue-rotate(25deg) brightness(1.15); } }
+
+    /* ---------- Navbar ---------- */
+    .navbar {
+      margin: 14px auto 0; max-width: 1180px; width: calc(100% - 24px);
+      background: rgba(8,12,38,.8); backdrop-filter: blur(14px);
+      border: 1px solid rgba(90,140,255,.55);
+      border-radius: 26px; padding: .5rem 1.2rem;
+      box-shadow: 0 0 25px rgba(58,160,255,.35), inset 0 0 20px rgba(58,160,255,.12);
+    }
+    .brand-logo {
+      font-size: 2.3rem; font-weight: 800; font-style: italic; line-height: 1;
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 8px rgba(162,75,255,.8));
+      animation: logoFloat 3s ease-in-out infinite;
+    }
+    @keyframes logoFloat { 50% { transform: translateY(-4px) rotate(-4deg); } }
+    .brand-text b {
+      display: block; font-size: 1.35rem; line-height: 1.1;
+      background: linear-gradient(90deg, #fff, var(--neon-cyan));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .brand-text small { color: #cfe0ff; font-size: .75rem; }
+    .nav-link { color: #fff !important; font-size: .9rem; position: relative; transition: .3s; }
+    .nav-link i { margin-right: 6px; color: var(--neon-cyan); }
+    .nav-link:hover { color: var(--neon-cyan) !important; transform: translateY(-3px); text-shadow: 0 0 12px var(--neon-cyan); }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+      border: 2px solid var(--neon-purple); font-size: 1.4rem; color: #fff;
+      box-shadow: 0 0 15px var(--neon-purple);
+      animation: ring 2.5s infinite;
+    }
+    @keyframes ring { 50% { box-shadow: 0 0 25px var(--neon-purple), 0 0 5px var(--neon-cyan); } }
+    .navbar-toggler { border-color: var(--neon-blue); }
+    .navbar-toggler-icon { filter: invert(1); }
+
+    /* ---------- Hero ---------- */
+    .hero { position: relative; padding: 70px 0 60px; perspective: 1200px; overflow: hidden; }
+    .hero h2 {
+      font-size: clamp(2.8rem, 8vw, 5.5rem); font-weight: 800; font-style: italic; line-height: 1;
+      margin: 0; color: #fff;
+      text-shadow: 0 0 25px rgba(100,160,255,.8), 0 4px 0 #3b4a9a, 0 8px 0 #2a3575, 0 16px 30px rgba(0,0,0,.7);
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 9vw, 6.2rem); font-weight: 800; font-style: italic; line-height: 1.05;
+      background: linear-gradient(90deg, #fff 0%, #fff 35%, var(--neon-purple) 55%, var(--neon-cyan) 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 6px 0 rgba(40,50,130,.9)) drop-shadow(0 0 25px rgba(100,120,255,.7));
+      animation: shimmer 6s linear infinite;
+    }
+    @keyframes shimmer { to { background-position: 200% center; } }
+    .tagline {
+      display: flex; align-items: center; gap: 1rem; font-style: italic;
+      font-size: clamp(1.1rem, 2.6vw, 1.8rem); color: #dfe8ff;
+    }
+    .tagline::before, .tagline::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+    }
+
+    /* Astronaut (CSS 3D) */
+    .astro-wrap { perspective: 900px; display: grid; place-items: center; min-height: 340px; }
+    .astro {
+      width: 230px; height: 300px; position: relative;
+      transform-style: preserve-3d; animation: astroFloat 6s ease-in-out infinite;
+      transition: transform .15s ease-out;
+    }
+    @keyframes astroFloat {
+      0%,100% { transform: translateY(0) rotateY(-12deg) rotateX(4deg); }
+      50% { transform: translateY(-22px) rotateY(12deg) rotateX(-4deg); }
+    }
+    .a-body {
+      position: absolute; bottom: 0; left: 50%; translate: -50% 0;
+      width: 130px; height: 150px; border-radius: 40px 40px 30px 30px;
+      background: linear-gradient(145deg, #fff, #b8c6e8 70%, #8697c9);
+      box-shadow: inset -12px -10px 25px rgba(60,80,150,.5), 0 20px 40px rgba(0,0,0,.6);
+      transform: translateZ(0);
+    }
+    .a-chest {
+      position: absolute; bottom: 55px; left: 50%; translate: -50% 0;
+      width: 70px; height: 48px; border-radius: 10px;
+      background: #101845; border: 2px solid var(--neon-cyan);
+      display: grid; place-items: center; font-weight: 800; font-style: italic;
+      color: var(--neon-purple); font-size: 1.6rem;
+      box-shadow: 0 0 15px var(--neon-cyan); transform: translateZ(25px);
+    }
+    .a-head {
+      position: absolute; top: 0; left: 50%; translate: -50% 0;
+      width: 150px; height: 150px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #fff, #c8d4f0 60%, #8a9bd0);
+      box-shadow: inset -12px -12px 25px rgba(60,80,150,.45), 0 15px 30px rgba(0,0,0,.5);
+      transform: translateZ(40px);
+    }
+    .a-visor {
+      position: absolute; inset: 22px 14px 26px; border-radius: 45%;
+      background: radial-gradient(circle at 35% 30%, #7a4bff, #1a1250 55%, #05061a);
+      border: 3px solid #5d7bff; overflow: hidden;
+      box-shadow: inset 0 0 25px #000, 0 0 12px rgba(58,160,255,.7);
+    }
+    .a-visor::after {
+      content: ''; position: absolute; top: 10%; left: 15%; width: 30%; height: 18%;
+      background: rgba(255,255,255,.6); border-radius: 50%; filter: blur(3px);
+      transform: rotate(-25deg);
+    }
+    .a-arm {
+      position: absolute; width: 38px; height: 110px; border-radius: 20px;
+      background: linear-gradient(145deg, #fff, #aab8de);
+      box-shadow: inset -6px -6px 14px rgba(60,80,150,.45);
+    }
+    .a-arm.left { left: 8px; bottom: 60px; transform: rotate(18deg) translateZ(10px); }
+    .a-arm.right {
+      right: 0; bottom: 100px; transform-origin: bottom center;
+      animation: wave 3s ease-in-out infinite;
+    }
+    @keyframes wave {
+      0%,100% { transform: rotate(-135deg) translateZ(30px); }
+      50% { transform: rotate(-150deg) translateZ(30px); }
+    }
+    .a-pack {
+      position: absolute; left: 50%; bottom: 25px; translate: -50% 0;
+      width: 160px; height: 120px; border-radius: 20px;
+      background: linear-gradient(145deg, #5a6aa8, #2c3770);
+      transform: translateZ(-35px);
+    }
+
+    /* Planet */
+    .planet-ring {
+      position: absolute; top: 40px; right: 4%; width: 110px; height: 110px;
+      transform-style: preserve-3d; animation: planetBob 7s ease-in-out infinite;
+    }
+    .planet-ring .ball {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f6c69a, #b9743c 55%, #4a2a1a);
+      box-shadow: inset -14px -10px 25px rgba(0,0,0,.6), 0 0 30px rgba(255,170,80,.4);
+    }
+    .planet-ring .ring {
+      position: absolute; left: -40%; right: -40%; top: 38%; height: 24%;
+      border-radius: 50%; border: 4px solid rgba(255,190,90,.85);
+      box-shadow: 0 0 18px rgba(255,170,60,.8), inset 0 0 12px rgba(255,170,60,.6);
+      transform: rotateX(72deg) rotateZ(-14deg);
+    }
+    @keyframes planetBob { 50% { transform: translateY(18px) rotate(8deg); } }
+
+    /* Shooting stars */
+    .meteor {
+      position: absolute; width: 120px; height: 3px; border-radius: 3px;
+      background: linear-gradient(90deg, #fff, var(--neon-purple), transparent);
+      transform: rotate(-35deg); opacity: 0; animation: meteor 5s linear infinite;
+      filter: drop-shadow(0 0 6px var(--neon-purple));
+    }
+    .meteor:nth-of-type(1) { top: 12%; left: 45%; animation-delay: .5s; }
+    .meteor:nth-of-type(2) { top: 6%; left: 62%; animation-delay: 2.4s; }
+    .meteor:nth-of-type(3) { top: 22%; left: 80%; animation-delay: 4s; }
+    @keyframes meteor {
+      0% { opacity: 0; translate: 0 0; } 4% { opacity: 1; }
+      16% { opacity: 0; translate: -320px 220px; } 100% { opacity: 0; translate: -320px 220px; }
+    }
+
+    /* ---------- Sci-fi panels ---------- */
+    .panel {
+      position: relative; padding: 2rem;
+      background: linear-gradient(145deg, rgba(14,22,70,.78), rgba(6,10,36,.88));
+      border: 1.5px solid var(--neon-blue);
+      clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+      box-shadow: 0 0 25px rgba(58,160,255,.35), inset 0 0 30px rgba(58,160,255,.12);
+      backdrop-filter: blur(8px);
+      transform-style: preserve-3d;
+      transition: transform .15s ease-out, box-shadow .3s, border-color .3s;
+      height: 100%;
+    }
+    .panel::before {   /* scanning line */
+      content: ''; position: absolute; left: 0; right: 0; top: -40%; height: 40%;
+      background: linear-gradient(180deg, transparent, rgba(58,160,255,.18), transparent);
+      animation: scan 5s linear infinite; pointer-events: none;
+    }
+    @keyframes scan { to { top: 140%; } }
+    .panel:hover { border-color: var(--neon-cyan); box-shadow: 0 0 45px rgba(25,227,255,.5), inset 0 0 35px rgba(25,227,255,.15); }
+    .panel > * { position: relative; }
+
+    .glow-purple { color: var(--neon-purple); font-weight: 700; }
+    .glow-cyan { color: var(--neon-cyan); font-weight: 600; text-shadow: 0 0 10px rgba(25,227,255,.6); }
+
+    /* Holographic logo */
+    .holo { perspective: 700px; display: grid; place-items: center; min-height: 190px; }
+    .holo-stage { position: relative; transform-style: preserve-3d; transform: rotateX(55deg); }
+    .holo-disc {
+      width: 190px; height: 190px; border-radius: 50%;
+      border: 3px solid var(--neon-blue);
+      box-shadow: 0 0 30px var(--neon-blue), inset 0 0 30px var(--neon-blue);
+      background: radial-gradient(circle, rgba(58,160,255,.35), transparent 70%);
+      animation: discPulse 3s ease-in-out infinite;
+    }
+    .holo-disc::before, .holo-disc::after {
+      content: ''; position: absolute; border-radius: 50%; border: 2px solid var(--neon-cyan); opacity: .6;
+    }
+    .holo-disc::before { inset: -22px; animation: expand 3s linear infinite; }
+    .holo-disc::after { inset: 24px; border-color: var(--neon-purple); animation: expand 3s linear infinite 1s; }
+    @keyframes discPulse { 50% { box-shadow: 0 0 55px var(--neon-cyan), inset 0 0 45px var(--neon-cyan); } }
+    @keyframes expand { from { transform: scale(.7); opacity: .9; } to { transform: scale(1.25); opacity: 0; } }
+    .holo-s {
+      position: absolute; left: 50%; top: 50%;
+      font-size: 6rem; font-weight: 800; font-style: italic; line-height: 1;
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      transform: translate(-50%, -75%) rotateX(-55deg) translateZ(60px);
+      filter: drop-shadow(0 0 14px var(--neon-purple));
+      animation: sSpin 6s ease-in-out infinite;
+    }
+    @keyframes sSpin {
+      0%,100% { transform: translate(-50%, -75%) rotateX(-55deg) rotateY(-25deg) translateZ(60px); }
+      50% { transform: translate(-50%, -85%) rotateX(-55deg) rotateY(25deg) translateZ(80px); }
+    }
+    .holo-star {
+      position: absolute; top: -40px; right: -10px; color: var(--gold); font-size: 2rem;
+      transform: rotateX(-55deg); animation: twinkle 1.8s infinite;
+      filter: drop-shadow(0 0 10px var(--gold));
+    }
+    @keyframes twinkle { 50% { transform: rotateX(-55deg) scale(1.4) rotate(25deg); opacity: .6; } }
+
+    .about-text { font-size: 1.15rem; line-height: 1.9; }
+
+    .mv-title { font-style: italic; font-weight: 700; font-size: 1.5rem; display: flex; align-items: center; gap: .6rem; }
+    .mv-title i { color: var(--neon-cyan); animation: bounceI 2.2s infinite; }
+    .mv-title i.gold { color: var(--gold); filter: drop-shadow(0 0 8px var(--gold)); animation: spinI 4s linear infinite; }
+    @keyframes bounceI { 50% { transform: translateY(-6px) rotate(10deg); } }
+    @keyframes spinI { to { transform: rotateY(360deg); } }
+
+    .telescope {
+      font-size: 5rem; color: var(--neon-blue);
+      filter: drop-shadow(0 0 18px var(--neon-blue)); animation: logoFloat 4s ease-in-out infinite;
+    }
+    .galaxy {
+      width: 130px; height: 130px; border-radius: 50%; flex-shrink: 0;
+      background:
+        radial-gradient(circle, #fff 0 4%, #ffb56b 8%, transparent 30%),
+        conic-gradient(from 0deg, transparent, rgba(162,75,255,.9), transparent 30%, rgba(25,227,255,.8), transparent 65%, rgba(255,120,200,.8), transparent);
+      filter: blur(1.5px) drop-shadow(0 0 18px var(--neon-purple));
+      transform: rotateX(60deg); animation: galaxySpin 12s linear infinite;
+    }
+    @keyframes galaxySpin { to { transform: rotateX(60deg) rotateZ(360deg); } }
+
+    /* ---------- Why choose ---------- */
+    .why-badge {
+      display: inline-flex; align-items: center; gap: .7rem; padding: .55rem 2rem;
+      font-weight: 700; font-size: 1.2rem;
+      background: linear-gradient(90deg, #3a1180, #6a2bd6, #3a1180);
+      border: 1px solid var(--neon-purple);
+      clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0 50%);
+      box-shadow: 0 0 25px rgba(162,75,255,.7);
+      animation: badgePulse 3s infinite;
+    }
+    .why-badge i { color: var(--gold); }
+    @keyframes badgePulse { 50% { filter: brightness(1.3); } }
+
+    .feature {
+      text-align: center; padding: 1.8rem 1rem;
+      transform-style: preserve-3d; transition: transform .15s ease-out;
+      border-right: 1px solid rgba(90,140,255,.3);
+    }
+    .col-6:last-child .feature, .col-lg-3:last-child .feature { border-right: 0; }
+    .feature .ico {
+      font-size: 3rem; display: inline-block; color: var(--neon-purple);
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 12px rgba(100,120,255,.8));
+      transform: translateZ(50px); transition: transform .5s;
+    }
+    .feature:hover .ico { transform: translateZ(70px) rotateY(360deg) scale(1.15); }
+    .feature h6 { margin-top: .8rem; font-weight: 600; transform: translateZ(30px); }
+
+    .dream {
+      display: inline-flex; align-items: center; gap: 1.2rem;
+      padding: .9rem 3rem; border-radius: 50px; font-style: italic;
+      font-size: clamp(1.1rem, 3vw, 1.7rem);
+      border: 1.5px solid var(--neon-blue);
+      background: rgba(8,14,50,.8);
+      box-shadow: 0 0 25px rgba(58,160,255,.5), inset 0 0 20px rgba(58,160,255,.15);
+      animation: dreamGlow 3s infinite;
+    }
+    .dream i { color: var(--gold); animation: twinkle2 2s infinite; }
+    @keyframes dreamGlow { 50% { box-shadow: 0 0 45px rgba(25,227,255,.7), inset 0 0 25px rgba(25,227,255,.2); } }
+    @keyframes twinkle2 { 50% { transform: scale(1.5) rotate(30deg); } }
+
+    /* Mountains footer */
+    .ground {
+      height: 110px; margin-top: 40px;
+      background:
+        linear-gradient(135deg, transparent 49%, #14143a 50%) 0 100% / 160px 90px repeat-x,
+        linear-gradient(225deg, transparent 49%, #0d0d2b 50%) 80px 100% / 200px 110px repeat-x;
+      filter: drop-shadow(0 -4px 14px rgba(90,70,255,.5));
+    }
+
+    @media (max-width: 767.98px) {
+      .feature { border-right: 0; border-bottom: 1px solid rgba(90,140,255,.2); }
+      .planet-ring { width: 70px; height: 70px; top: 10px; }
+      .astro { transform: scale(.8); }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="stars"></canvas>
+  <div class="nebula"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <span class="brand-logo">S</span>
+        <span class="brand-text"><b>SPJSLogics</b><small>Astronomy Platform</small></span>
+      </a>
+      <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse justify-content-end" id="nav">
+        <ul class="navbar-nav align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-house-fill"></i>Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-calendar3"></i>Calendar</a></li>
+          <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-info-circle-fill"></i>Information</a></li>
+          <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-bell-fill"></i>Notifications</a></li>
+          <li class="nav-item ms-lg-3"><div class="avatar"><i class="bi bi-person"></i></div></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- HERO -->
+    <section class="hero">
+      <span class="meteor"></span><span class="meteor"></span><span class="meteor"></span>
+      <div class="planet-ring d-none d-md-block"><div class="ball"></div><div class="ring"></div></div>
+
+      <div class="row align-items-center g-4">
+        <div class="col-md-5 astro-wrap" data-aos="fade-right" data-aos-duration="1200">
+          <div class="astro" id="astro">
+            <div class="a-pack"></div>
+            <div class="a-arm left"></div>
+            <div class="a-body"></div>
+            <div class="a-chest">S</div>
+            <div class="a-arm right"></div>
+            <div class="a-head"><div class="a-visor"></div></div>
+          </div>
+        </div>
+        <div class="col-md-7 text-center text-md-start" data-aos="fade-left" data-aos-duration="1200">
+          <h2>About</h2>
+          <h1>SPJSLogics</h1>
+          <div class="tagline mt-3">Explore &bull; Discover &bull; Learn</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT PANEL -->
+    <section class="mb-5" data-aos="zoom-in-up">
+      <div class="panel tilt">
+        <div class="row align-items-center g-3">
+          <div class="col-md-4">
+            <div class="holo">
+              <div class="holo-stage">
+                <div class="holo-disc"></div>
+                <div class="holo-s">S</div>
+                <i class="bi bi-star-fill holo-star"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-8 about-text">
+            <span class="glow-purple">SPJSLogics</span> is an innovative astronomy platform
+            designed to bring the wonders of the universe closer to you. Discover
+            <span class="glow-cyan">meteor showers</span>, explore
+            <span class="glow-cyan">celestial events</span>, and stay updated with the latest
+            <span class="glow-cyan">astronomical insights</span> &mdash; all in one place!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION & VISION -->
+    <section class="mb-5">
+      <div class="row g-4">
+        <div class="col-lg-6" data-aos="flip-left">
+          <div class="panel tilt">
+            <div class="d-flex align-items-center gap-3">
+              <i class="bi bi-telescope telescope d-none d-sm-block"></i>
+              <div>
+                <div class="mv-title mb-2"><i class="bi bi-rocket-takeoff-fill"></i>Our Mission</div>
+                <p class="mb-0">To make astronomy simple, fun and accessible for everyone &mdash; inspiring curiosity and a deeper connection with the cosmos.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6" data-aos="flip-right">
+          <div class="panel tilt">
+            <div class="d-flex align-items-center gap-3 justify-content-between">
+              <div>
+                <div class="mv-title mb-2"><i class="bi bi-star-fill gold"></i>Our Vision</div>
+                <p class="mb-0">To build a universe of knowledge, where every stargazer can explore, learn and dream bigger.</p>
+              </div>
+              <div class="galaxy"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY CHOOSE -->
+    <section class="text-center mb-4">
+      <div class="why-badge mb-4" data-aos="zoom-in">
+        <i class="bi bi-star-fill"></i> Why Choose SPJSLogics? <i class="bi bi-star-fill"></i>
+      </div>
+
+      <div class="panel p-0" data-aos="fade-up">
+        <div class="row g-0">
+          <div class="col-6 col-lg-3"><div class="feature"><i class="bi bi-calendar-event ico"></i><h6>Upcoming<br>Events</h6></div></div>
+          <div class="col-6 col-lg-3"><div class="feature"><i class="bi bi-globe-americas ico"></i><h6>Detailed<br>Information</h6></div></div>
+          <div class="col-6 col-lg-3"><div class="feature"><i class="bi bi-bell ico"></i><h6>Smart<br>Reminders</h6></div></div>
+          <div class="col-6 col-lg-3"><div class="feature"><i class="bi bi-rocket-takeoff ico"></i><h6>Explore<br>More</h6></div></div>
+        </div>
+      </div>
+
+      <div class="mt-4" data-aos="fade-up">
+        <div class="dream"><i class="bi bi-star-fill"></i>Dream Big &bull; Explore More<i class="bi bi-star-fill"></i></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="ground"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    AOS.init({ duration: 900, once: true, easing: 'ease-out-cubic' });
+
+    /* ---------- Starfield (3D depth drift) ---------- */
+    const cv = document.getElementById('stars'), ctx = cv.getContext('2d');
+    let W, H, stars = [], mx = 0, my = 0;
+    function resize() {
+      W = cv.width = innerWidth; H = cv.height = innerHeight;
+      stars = Array.from({ length: 260 }, () => ({
+        x: (Math.random() - .5) * W * 2, y: (Math.random() - .5) * H * 2,
+        z: Math.random() * W, tw: Math.random() * 6.28,
+        c: ['#ffffff', '#b9d4ff', '#d9b8ff', '#9ff3ff'][Math.floor(Math.random() * 4)]
+      }));
+    }
+    addEventListener('resize', resize); resize();
+    addEventListener('mousemove', e => { mx = (e.clientX / W - .5) * 40; my = (e.clientY / H - .5) * 40; });
+
+    (function draw() {
+      ctx.clearRect(0, 0, W, H);
+      stars.forEach(s => {
+        s.z -= 0.5; s.tw += .05;
+        if (s.z <= 1) { s.z = W; s.x = (Math.random() - .5) * W * 2; s.y = (Math.random() - .5) * H * 2; }
+        const k = 320 / s.z;
+        const px = s.x * k + W / 2 + mx * k, py = s.y * k + H / 2 + my * k;
+        if (px < 0 || px > W || py < 0 || py > H) return;
+        ctx.globalAlpha = .5 + Math.sin(s.tw) * .45;
+        ctx.fillStyle = s.c;
+        ctx.beginPath(); ctx.arc(px, py, (1 - s.z / W) * 2.2 + .2, 0, 6.283); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    })();
+
+    /* ---------- 3D tilt on panels ---------- */
+    const canHover = matchMedia('(hover: hover)').matches;
+    if (canHover) {
+      document.querySelectorAll('.tilt, .feature').forEach(el => {
+        el.addEventListener('mousemove', e => {
+          const r = el.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+          el.style.transform = `perspective(1000px) rotateY(${x * 9}deg) rotateX(${-y * 9}deg) scale(1.02)`;
+        });
+        el.addEventListener('mouseleave', () => {
+          el.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+        });
+      });
+    }
+
+    /* ---------- Astronaut follows pointer slightly ---------- */
+    const astro = document.getElementById('astro');
+    document.querySelector('.hero').addEventListener('mousemove', e => {
+      const x = (e.clientX / innerWidth - .5) * 18, y = (e.clientY / innerHeight - .5) * 18;
+      astro.style.translate = `${x}px ${y}px`;
+    });
+  </script>
+</body>
+</html>
